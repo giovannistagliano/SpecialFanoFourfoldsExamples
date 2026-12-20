@@ -1,16 +1,29 @@
--- Ancillary file to the paper "Rational surfaces in Verra fourfolds and their associated K3 surfaces" by G. Staglianò.
+-- downloadSFF.m2
 --
--- It downloads the versions of the Macaulay2 packages SpecialFanoFourfolds and
--- MultiprojectiveVarieties used in the paper. To use it, start Macaulay2 (version
--- 1.26.11 or newer) in an empty directory containing this file, type
+-- Downloads the latest versions of the Macaulay2 packages SpecialFanoFourfolds and
+-- MultiprojectiveVarieties from the development branch of the author's fork of the
+-- Macaulay2 repository. It runs the current version of the function updatePackage of
+-- SpecialFanoFourfolds, so it also works when the updatePackage of the installed
+-- version of the package is out of date.
+--
+-- To use it, start Macaulay2 (version 1.26.11 or newer) in an empty directory
+-- containing this file, type
 --
 --     load "downloadSFF.m2"
 --
--- and follow the instructions on screen.
+-- and follow the instructions on screen. Macaulay2 1.27.01 and newer already include
+-- these packages: in that case nothing is downloaded.
 
 (() -> (
-    v := s -> apply(separate("\\.",s),value);
+    v := s -> apply(separate("\\.",s),t -> (m := regex("^[0-9]+",t); if m === null then 0 else value substring(m#0,t)));
     if v version#"VERSION" < v "1.26.11" then error "Macaulay2 version 1.26.11 or newer is required";
+    if v version#"VERSION" >= v "1.27.01" then (
+        << "-- Macaulay2 " << version#"VERSION" << " already includes the packages SpecialFanoFourfolds and" << endl;
+        << "-- MultiprojectiveVarieties: nothing has been downloaded. Just type" << endl;
+        << "--     needsPackage \"SpecialFanoFourfolds\"" << endl;
+        << "--     store \"@\"    -- to load the published examples" << endl;
+        return;
+    );
     url := "https://raw.githubusercontent.com/giovannistagliano/M2/development/M2/Macaulay2/packages/";
     tmp := temporaryFileName();
     makeDirectory tmp;
@@ -24,6 +37,6 @@
     << "--     " << currentDirectory() << endl;
     << "-- and type" << endl;
     << "--     needsPackage \"SpecialFanoFourfolds\"" << endl;
-    << "--     store \"@\"    -- to load the examples of the paper" << endl;
+    << "--     store \"@\"    -- to load the published examples" << endl;
     (value "downloadSFF")(currentDirectory(),url,{"SpecialFanoFourfolds","MultiprojectiveVarieties"});
 ))();
